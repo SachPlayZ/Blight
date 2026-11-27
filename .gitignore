@@ -9,7 +9,11 @@ node_modules/
 .next/
 dist/
 out/
+build/
+coverage/
+.vercel/
 *.tsbuildinfo
+next-env.d.ts
 
 # Environment
 .env
