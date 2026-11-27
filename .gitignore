@@ -1,0 +1,23 @@
+# Rust
+/target
+**/target
+.soroban
+.stellar
+
+# Node
+node_modules/
+.next/
+dist/
+out/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+
+# Local scratch (never committed)
+tasks/
