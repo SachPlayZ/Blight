@@ -47,12 +47,12 @@ Blend records the flash loan as debt on the borrower's own position. Requests ru
 
 | Action | Flash-borrow | Requests |
 | --- | --- | --- |
-| Collateral swap (C to N) | `x` of C | supply `m` of N; repay `x` of C + margin; withdraw `x` of C |
+| Collateral swap (C to N) | `x` of C | supply `m` of N; repay `x` of C + rounding buffer; withdraw `x` of C |
 | Debt switch (A to B) | `y` of B | repay `m` of A |
-| Deleverage (collateral C, debt D) | `x` of C | repay `m` of D; repay `x` of C + margin; withdraw `x` of C |
-| Close (collateral C, debt D) | `x` of C | repay `m` of D; repay `x` of C + margin; withdraw all remaining C |
+| Deleverage (collateral C, debt D) | `x` of C | repay `m` of D; repay `x` of C + rounding buffer; withdraw `x` of C |
+| Close (collateral C, debt D) | `x` of C | repay `m` of D; repay `x` of C + rounding buffer; withdraw all remaining C |
 
-- **Margin** is `ceil(d_rate / 10^12) + 1` stroops. Blend rounds minted debt up and burned debt
+- **Rounding buffer** is `ceil(d_rate / 10^12) + 1` stroops. Blend rounds minted debt up and burned debt
   down, so repaying exactly `x` can leave a remainder. Blend refunds anything above the debt.
 - **Repay before withdraw**, because Blend checks pool utilization on each withdrawal.
 - In a close, `m` covers the full debt plus 0.1% for interest accrued up to the deadline.
