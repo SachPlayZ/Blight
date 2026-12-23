@@ -2,9 +2,9 @@
 
 Change a [Blend](https://blend.capital) lending position on Stellar in one signed transaction.
 
-> **Status: not built yet.** This repository holds the design only. The build runs from
-> 1 January to 30 January 2027, on testnet. The contracts will be unaudited: do not use them with
-> real funds.
+> **Status: early build, not on testnet yet.** The collateral swap works on a local network. The
+> other three actions and the web app are not built. The contracts are unaudited: do not use them
+> with real funds.
 
 ## The problem
 
@@ -13,16 +13,16 @@ to unwind by hand: repay with spare capital and withdraw, swap on a DEX, then de
 again. That is at least three transactions, exposed to price moves between steps, and impossible
 for a borrower without spare capital.
 
-## What Blight will do
+## What Blight does
 
 Four actions, each one Router call the borrower signs once:
 
-| Action | Result |
-| --- | --- |
-| Collateral swap | Replace one collateral asset with another; the debt stays as it is |
-| Debt switch | Replace one debt asset with another |
-| Deleverage | Sell some collateral to repay debt, down to a target health factor |
-| Close | Repay the full debt from collateral and withdraw what is left (one transaction per debt asset) |
+| Action | Result | Status |
+| --- | --- | --- |
+| Collateral swap | Replace one collateral asset with another; the debt stays as it is | Works locally |
+| Debt switch | Replace one debt asset with another | Planned |
+| Deleverage | Sell some collateral to repay debt, down to a target health factor | Planned |
+| Close | Repay the full debt from collateral and withdraw what is left (one transaction per debt asset) | Planned |
 
 Every call carries the borrower's own minimum swap output and minimum final health factor. If
 either check fails, the whole transaction reverts and the position is unchanged.
@@ -35,6 +35,35 @@ which swaps through Soroswap. The Router then checks the final health factor.
 
 See [docs/architecture.md](docs/architecture.md) for the call sequence, safety checks and trust
 model.
+
+## Development
+
+You need Rust, Node 22.18 or later, pnpm and Docker. Rust installs its own pinned toolchain.
+
+```bash
+make test       # build the contracts, then test them against Blend's and Soroswap's WASM
+make lint
+make localnet   # start a local Stellar network with testnet's limits
+make e2e        # deploy everything to it, run a swap and a rejected swap, measure them
+```
+
+`make e2e` rewrites [docs/resource-use.md](docs/resource-use.md). The first run downloads Blend's
+contracts from mainnet and checks their hashes.
+
+To deploy the Blend pool and Soroswap pairs to testnet, with an account that holds 16,500 XLM:
+
+```bash
+DEPLOYER_SECRET=S... node scripts/src/deploy.ts testnet
+```
+
+| Path | Contents |
+| --- | --- |
+| `contracts/blight-router` | The contract the borrower calls |
+| `contracts/blight-receiver` | The flash-loan receiver |
+| `crates/integration-tests` | Tests |
+| `scripts` | Deployment, health check and end-to-end run |
+| [GLOSSARY.md](GLOSSARY.md) | What our terms mean |
+| [docs/adr](docs/adr) | Why we chose what we chose |
 
 ## Deliverables
 
@@ -68,4 +97,4 @@ From public descriptions as of December 2026; not exhaustive.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). See [THIRD_PARTY.md](THIRD_PARTY.md) for code from other projects.

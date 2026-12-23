@@ -1,6 +1,6 @@
 # Architecture
 
-Design for the January 2027 testnet build. Nothing here is implemented yet.
+Design for the testnet build. The collateral swap is implemented; the other actions are not yet.
 
 ## Components
 
@@ -62,12 +62,17 @@ Blend records the flash loan as debt on the borrower's own position. Requests ru
 - **Minimum swap output**, enforced by the Receiver.
 - **Minimum final health factor**, recomputed by the Router from the pool's positions, reserves and
   oracle prices, using Blend's formula.
+- **Floor on that minimum**: the Router rejects a minimum health factor below 1.00001, Blend's own
+  floor, so it cannot be switched off.
 - **Deadline ledger**; allowances cannot outlive it.
 - **Receiver guard**: `exec_op` runs only if an operation record written by the Router in the same
   transaction matches the borrower, asset and amount, the configured pool is the direct caller, and
   the loan has arrived. The record is cleared on use.
 
-If any check fails, the whole transaction reverts and the position is unchanged.
+If any check fails, the whole transaction reverts and the position is unchanged. The error code says
+which contract refused: Router codes start at 2001 and Receiver codes at 2101.
+
+A position without debt has no health factor, so its result reports none and the minimum passes.
 
 ## Trust model
 
