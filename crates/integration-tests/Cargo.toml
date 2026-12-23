@@ -1,0 +1,20 @@
+[package]
+name = "integration-tests"
+description = "Runs the built Blight contracts against Blend's and Soroswap's deployed WASM"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+blend-contract-sdk = { workspace = true, features = ["testutils"] }
+
+[dev-dependencies]
+blight-types = { workspace = true }
+
+[lints]
+workspace = true

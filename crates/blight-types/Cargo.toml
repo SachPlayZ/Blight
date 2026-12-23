@@ -1,0 +1,16 @@
+[package]
+name = "blight-types"
+description = "Types and contract interfaces shared by the Blight Router and Receiver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[lints]
+workspace = true

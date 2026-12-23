@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = ["contracts/blight-receiver", "contracts/blight-router", "crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+soroban-sdk = "=25.3.2"
+soroban-fixed-point-math = "=1.5.0"
+blend-contract-sdk = "=2.25.0"
+blight-types = { path = "crates/blight-types" }
+
+[workspace.lints.clippy]
+# Fixed-point amounts are written as 0_4000000, and contract clients take one argument per input.
+zero_prefixed_literal = "allow"
+inconsistent_digit_grouping = "allow"
+too_many_arguments = "allow"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

@@ -1,0 +1,20 @@
+[package]
+name = "blight-router"
+description = "Changes a Blend position in one transaction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+soroban-fixed-point-math = { workspace = true }
+blend-contract-sdk = { workspace = true }
+blight-types = { workspace = true }
+
+[lints]
+workspace = true
