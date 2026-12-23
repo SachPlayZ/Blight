@@ -2,8 +2,9 @@
 
 Change a [Blend](https://blend.capital) lending position on Stellar in one signed transaction.
 
-> **Status: early build, not on testnet yet.** The collateral swap works on a local network. The
-> other three actions and the web app are not built. The contracts are unaudited: do not use them
+> **Status: early build.** The collateral swap works on a local network. Its Blend pool and
+> Soroswap pairs are on testnet; the Router and Receiver are not yet. The other three actions and the
+> web app are not built. The contracts are unaudited: do not use them
 > with real funds.
 
 ## The problem
@@ -64,6 +65,23 @@ DEPLOYER_SECRET=S... node scripts/src/deploy.ts testnet
 | `scripts` | Deployment, health check and end-to-end run |
 | [GLOSSARY.md](GLOSSARY.md) | What our terms mean |
 | [docs/adr](docs/adr) | Why we chose what we chose |
+
+## Testnet contracts
+
+Deployed 24 December 2026. USDC and EURC are our own test tokens. All addresses and WASM hashes are
+in [deployments/testnet.json](deployments/testnet.json).
+
+| Contract | Address |
+| --- | --- |
+| Blend pool | [`CALPOTB7YFUV7T2OPZJUP6OSQBULQSTALF2IQH2FTT4JEO3JG5TYNRKO`](https://stellar.expert/explorer/testnet/contract/CALPOTB7YFUV7T2OPZJUP6OSQBULQSTALF2IQH2FTT4JEO3JG5TYNRKO) |
+| Price oracle (mock, fixed prices) | [`CDSL632CDAWRDRHY7FSZZN4AZ4K4ULZ5L6G7VYT4ZSN4V6AVTXLHD3VY`](https://stellar.expert/explorer/testnet/contract/CDSL632CDAWRDRHY7FSZZN4AZ4K4ULZ5L6G7VYT4ZSN4V6AVTXLHD3VY) |
+| USDC token | [`CCMI7GNGWJ52ARL646JE77G6KGTRCGX75LFRWDRR7HA63IPUY5A3GFRK`](https://stellar.expert/explorer/testnet/contract/CCMI7GNGWJ52ARL646JE77G6KGTRCGX75LFRWDRR7HA63IPUY5A3GFRK) |
+| EURC token | [`CDXR5P5K5ROHM256R7EFAP6USF6XFTCTAO3ULDBOYQU2I6C2KGOBRKEQ`](https://stellar.expert/explorer/testnet/contract/CDXR5P5K5ROHM256R7EFAP6USF6XFTCTAO3ULDBOYQU2I6C2KGOBRKEQ) |
+| Soroswap XLM/USDC | [`CAGJVUSB737C65AKZCPCFNB3YNCQXZBTBB2ZNDWPPG44JP27ODJD7IB7`](https://stellar.expert/explorer/testnet/contract/CAGJVUSB737C65AKZCPCFNB3YNCQXZBTBB2ZNDWPPG44JP27ODJD7IB7) |
+| Soroswap XLM/EURC | [`CCQVWFB3XNJBPR7N2QYOK6NPIBIUT2ACI6ZSZQFWIAOHR4HYL3MX7ULZ`](https://stellar.expert/explorer/testnet/contract/CCQVWFB3XNJBPR7N2QYOK6NPIBIUT2ACI6ZSZQFWIAOHR4HYL3MX7ULZ) |
+| Soroswap USDC/EURC | [`CCVI3F7WTHSGUXWWOKTCRXCB7FUK3CCEW6WCXSJ5ZPSO46XMQNAKSZDS`](https://stellar.expert/explorer/testnet/contract/CCVI3F7WTHSGUXWWOKTCRXCB7FUK3CCEW6WCXSJ5ZPSO46XMQNAKSZDS) |
+
+`node scripts/src/check.ts testnet` checks that the pool and pairs are still usable.
 
 ## Deliverables
 

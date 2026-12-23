@@ -31,6 +31,23 @@ export function sha256(data: Uint8Array): string {
   return createHash("sha256").update(data).digest("hex");
 }
 
+/** The public RPC's "preflight queue full; retry later". */
+const RPC_BUSY = -32004;
+const BUSY_RETRIES = 10;
+
+/** Repeat a call while the RPC says it is too busy to take it, for up to about 45 seconds. */
+async function whileBusy<T>(call: () => Promise<T>, isBusy: (result: T) => boolean = () => false): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await call();
+      if (attempt > BUSY_RETRIES || !isBusy(result)) return result;
+    } catch (error) {
+      if (attempt > BUSY_RETRIES || (error as { code?: unknown } | null)?.code !== RPC_BUSY) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, Math.min(attempt * 1_000, 5_000)));
+  }
+}
+
 type AnyOperation = Parameters<TransactionBuilder["addOperation"]>[0];
 
 /** Signs and sends transactions for one account. */
@@ -73,7 +90,10 @@ export class Chain {
   /** Send a transaction and wait for its result, whether it succeeded or not. */
   async submit(tx: Transaction): Promise<rpc.Api.GetTransactionResponse & { hash: string }> {
     tx.sign(this.signer);
-    const sent = await this.server.sendTransaction(tx);
+    const sent = await whileBusy(
+      () => this.server.sendTransaction(tx),
+      ({ status }) => status === "TRY_AGAIN_LATER",
+    );
     if (sent.status !== "PENDING") {
       throw new Error(`not accepted: ${sent.status} ${JSON.stringify(sent.errorResult ?? "")}`);
     }
@@ -97,7 +117,8 @@ export class Chain {
   }
 
   private async soroban(operation: AnyOperation): Promise<unknown> {
-    const tx = await this.server.prepareTransaction(await this.build(operation));
+    const unprepared = await this.build(operation);
+    const tx = await whileBusy(() => this.server.prepareTransaction(unprepared));
     const { returnValue } = await this.submitOk(tx);
     return returnValue && scValToNative(returnValue);
   }
@@ -171,7 +192,8 @@ export class Chain {
   }
 
   async simulate(operation: AnyOperation): Promise<rpc.Api.SimulateTransactionSuccessResponse> {
-    const simulation = await this.server.simulateTransaction(await this.build(operation));
+    const tx = await this.build(operation);
+    const simulation = await whileBusy(() => this.server.simulateTransaction(tx));
     if (!rpc.Api.isSimulationSuccess(simulation)) throw new Error(simulation.error);
     return simulation;
   }
