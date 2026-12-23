@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, week-*]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - run: make lint
+      - run: make test
+      - run: sha256sum target/wasm32v1-none/release/*.wasm
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: scripts/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: make scripts
