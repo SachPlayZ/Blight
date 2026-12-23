@@ -1,0 +1,21 @@
+{
+  "name": "blight-scripts",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "deploy:stack": "node src/deploy.ts",
+    "check": "node src/check.ts",
+    "e2e": "node src/e2e.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5"
+  }
+}
